@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L'OCCHIO FURBO DI GAIANI — L'ORACOLO</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET MOBILE-FIRST (100dvh, ZERO OVERFLOW)
+       ========================================================================= */
+    :root {
+      --bg-midnight: #070B14;
+      --bg-deep: #0C1324;
+      --surface-bubble: #0F172A;
+      --surface-pill: rgba(15, 23, 42, 0.92);
+      --border-neutral: rgba(148, 163, 184, 0.34);
+
+      --text-pure: #FFFFFF;
+      --text-bright: #F8FAFC;
+      --text-muted: #94A3B8;
+      --gold-accent: #FBBF24;
+      --sky-accent: #38BDF8;
+
+      --pos-border: #10B981;
+      --pos-glow: rgba(16, 185, 129, 0.32);
+      --pos-badge-bg: rgba(16, 185, 129, 0.22);
+      --pos-badge-txt: #6EE7B7;
+
+      --unc-border: #F59E0B;
+      --unc-glow: rgba(245, 158, 11, 0.32);
+      --unc-badge-bg: rgba(245, 158, 11, 0.24);
+      --unc-badge-txt: #FDE68A;
+
+      --neg-border: #F43F5E;
+      --neg-glow: rgba(244, 63, 94, 0.34);
+      --neg-badge-bg: rgba(244, 63, 94, 0.24);
+      --neg-badge-txt: #FDA4AF;
+
+      --cta-start: #E11D48;
+      --cta-end: #9F1239;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-midnight);
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.13), transparent 52%),
+        radial-gradient(circle at 50% 8%, rgba(251, 191, 36, 0.11), transparent 44%),
+        linear-gradient(180deg, #050811 0%, var(--bg-deep) 52%, #050811 100%);
+      color: var(--text-bright);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.72);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       CONTENITORE PRINCIPALE A 3 FASCE IN SINGOLA SCHERMATA
+       ========================================================================= */
+    .app-viewport {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding-top: max(0.6rem, env(safe-area-inset-top));
+      padding-bottom: max(0.7rem, env(safe-area-inset-bottom));
+      padding-left: max(0.85rem, env(safe-area-inset-left));
+      padding-right: max(0.85rem, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(0.4rem, 1.2dvh, 0.7rem);
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       1. HEADER CENTRATO SU DUE RIGHE + PILL BAR AUDIO & VOCE
+       ========================================================================= */
+    .app-header {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.35rem;
+    }
+
+    .title-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.14rem;
+    }
+
+    .main-title {
+      margin: 0;
+      width: 100%;
+      font-size: clamp(1.06rem, 4.9vw, 1.44rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.12;
+      text-transform: uppercase;
+      color: var(--text-pure);
+      text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 18px rgba(255, 255, 255, 0.38),
+        0 0 34px rgba(56, 189, 248, 0.28);
+      white-space: nowrap;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: clamp(0.75rem, 3.1vw, 0.9rem);
+      font-weight: 850;
+      letter-spacing: 0.24em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .header-pill-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      margin-top: 0.08rem;
+    }
+
+    .pill-control {
+      height: 32px;
+      padding: 0 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-neutral);
+      background: var(--surface-pill);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .pill-control:active {
+      transform: scale(0.95);
+    }
+
+    .pill-control:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .pill-control.audio-btn[aria-pressed="true"] {
+      border-color: rgba(56, 189, 248, 0.58);
+      background: rgba(14, 116, 144, 0.26);
+      color: #E0F2FE;
+    }
+
+    .pill-control.audio-btn[aria-pressed="false"] {
+      opacity: 0.64;
+      color: var(--text-muted);
+    }
+
+    .voice-pill-btn {
+      max-width: 175px;
+      color: #BAE6FD;
+    }
+
+    .voice-label-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. STAGE CENTRALE: FUMETTO AD ALTISSIMO CONTRASTO + COPPIA DI OCCHI
+       ========================================================================= */
+    .oracle-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.55rem, 1.8dvh, 0.95rem);
+      padding: 0.15rem 0;
+    }
+
+    .speech-bubble {
+      position: relative;
+      width: 100%;
+      min-height: 74px;
+      max-height: 34dvh;
+      padding: 0.72rem 0.95rem;
+      border-radius: 22px;
+      background: var(--surface-bubble);
+      border: 1.5px solid rgba(148, 163, 184, 0.38);
+      box-shadow:
+        0 14px 32px -8px rgba(0, 0, 0, 0.92),
+        0 0 24px rgba(15, 23, 42, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.32rem;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 10px solid rgba(148, 163, 184, 0.38);
+      transition: border-top-color 0.28s ease;
+      pointer-events: none;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 9px solid var(--surface-bubble);
+      pointer-events: none;
+    }
+
+    .speech-bubble.tone-affermativa {
+      border-color: var(--pos-border);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.92), 0 0 28px var(--pos-glow);
+    }
+    .speech-bubble.tone-affermativa::before {
+      border-top-color: var(--pos-border);
+    }
+
+    .speech-bubble.tone-incerta {
+      border-color: var(--unc-border);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.92), 0 0 28px var(--unc-glow);
+    }
+    .speech-bubble.tone-incerta::before {
+      border-top-color: var(--unc-border);
+    }
+
+    .speech-bubble.tone-negativa {
+      border-color: var(--neg-border);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.92), 0 0 28px var(--neg-glow);
+    }
+    .speech-bubble.tone-negativa::before {
+      border-top-color: var(--neg-border);
+    }
+
+    .speech-bubble.is-listening {
+      border-color: var(--sky-accent);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.92), 0 0 28px rgba(56, 189, 248, 0.34);
+    }
+    .speech-bubble.is-listening::before {
+      border-top-color: var(--sky-accent);
+    }
+
+    .bubble-header-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .bubble-status-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #BAE6FD;
+    }
+
+    .category-badge {
+      padding: 0.14rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 850;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--text-bright);
+    }
+
+    .category-badge.is-affermativa {
+      background: var(--pos-badge-bg);
+      border-color: var(--pos-border);
+      color: var(--pos-badge-txt);
+    }
+
+    .category-badge.is-incerta {
+      background: var(--unc-badge-bg);
+      border-color: var(--unc-border);
+      color: var(--unc-badge-txt);
+    }
+
+    .category-badge.is-negativa {
+      background: var(--neg-badge-bg);
+      border-color: var(--neg-border);
+      color: var(--neg-badge-txt);
+    }
+
+    .bubble-body-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+      padding-right: 2px;
+    }
+
+    .live-question-text {
+      margin: 0 0 0.25rem;
+      font-size: clamp(0.76rem, 3.1vw, 0.85rem);
+      font-weight: 600;
+      color: #7DD3FC;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .verdict-paragraph {
+      margin: 0;
+      font-size: clamp(1.04rem, 4.3vw, 1.32rem);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--text-pure);
+      word-break: break-word;
+    }
+
+    .verdict-paragraph.is-idle {
+      text-align: center;
+      color: var(--text-bright);
+      font-weight: 750;
+    }
+
+    .gaiani-prefix {
+      color: var(--gold-accent);
+      font-weight: 900;
+    }
+
+    /* =========================================================================
+       3. COPPIA DI OCCHI AZZURRI UMANI ASIMMETRICI + NUVOLA DI FUMO
+       ========================================================================= */
+    .eyes-wrapper {
+      flex: 0 1 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eyes-chamber-btn {
+      position: relative;
+      width: clamp(276px, 88vw, 396px);
+      aspect-ratio: 16 / 9;
+      padding: 4px;
+      border: none;
+      border-radius: 32px;
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 38%, #881337 74%, #E11D48 100%);
+      box-shadow:
+        0 0 0 3px rgba(7, 11, 20, 0.96),
+        0 0 30px rgba(56, 189, 248, 0.28),
+        0 18px 36px -10px rgba(0, 0, 0, 0.95);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .eyes-chamber-btn:active {
+      transform: scale(0.975);
+    }
+
+    .eyes-chamber-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #1B253B 0%, #090D18 78%, #04060C 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 2.2vw, 14px);
+      padding: clamp(6px, 2vw, 12px);
+    }
+
+    .human-eye-svg {
+      width: 47%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .iris-mover {
+      transform-origin: 150px 150px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .pupil-core {
+      transform-origin: 150px 150px;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lid-upper,
+    .lid-lower {
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .left-eye .lid-upper {
+      transform: translateY(45px);
+    }
+    .left-eye .lid-lower {
+      transform: translateY(-18px);
+    }
+
+    .right-eye .lid-upper {
+      transform: translateY(16px);
+    }
+    .right-eye .lid-lower {
+      transform: translateY(-10px);
+    }
+
+    .eyes-chamber-btn.is-blinking .lid-upper {
+      transform: translateY(84px) !important;
+    }
+    .eyes-chamber-btn.is-blinking .lid-lower {
+      transform: translateY(-84px) !important;
+    }
+
+    .eyes-chamber-btn.is-listening .left-eye .lid-upper {
+      transform: translateY(32px);
+    }
+    .eyes-chamber-btn.is-listening .right-eye .lid-upper {
+      transform: translateY(10px);
+    }
+    .eyes-chamber-btn.is-listening .pupil-core {
+      transform: scale(1.16);
+    }
+
+    .eyes-chamber-btn.is-strabuzzando {
+      animation: eyesJitter 0.13s linear infinite alternate;
+      box-shadow:
+        0 0 0 3px rgba(7, 11, 20, 0.96),
+        0 0 46px rgba(56, 189, 248, 0.76),
+        0 0 74px rgba(244, 63, 94, 0.56);
+    }
+
+    .eyes-chamber-btn.is-strabuzzando .lid-upper {
+      transform: translateY(-44px) !important;
+      transition-duration: 0.15s;
+    }
+
+    .eyes-chamber-btn.is-strabuzzando .lid-lower {
+      transform: translateY(44px) !important;
+      transition-duration: 0.15s;
+    }
+
+    .eyes-chamber-btn.is-strabuzzando .iris-mover {
+      animation: irisDart 0.2s ease-in-out infinite alternate;
+    }
+
+    .eyes-chamber-btn.is-strabuzzando .pupil-core {
+      animation: pupilSpasm 0.22s ease-in-out infinite alternate;
+    }
+
+    @keyframes eyesJitter {
+      0% { transform: translate(-2.5px, -2px) rotate(-1.6deg) scale(1.025); }
+      33% { transform: translate(2.5px, 1.5px) rotate(1.5deg) scale(1.04); }
+      66% { transform: translate(-2px, 2px) rotate(-1.3deg) scale(1.03); }
+      100% { transform: translate(2.5px, -1.5px) rotate(1.7deg) scale(1.04); }
+    }
+
+    @keyframes irisDart {
+      0% { transform: translate(-12px, -9px) scale(1.04); }
+      35% { transform: translate(12px, -7px) scale(1.06); }
+      70% { transform: translate(-9px, 7px) scale(1.05); }
+      100% { transform: translate(11px, -8px) scale(1.07); }
+    }
+
+    @keyframes pupilSpasm {
+      0% { transform: scale(1.26); }
+      50% { transform: scale(0.82); }
+      100% { transform: scale(1.32); }
+    }
+
+    /* Nuvola di fumo multi-strato che sale davanti agli occhi (~1.55s) */
+    .smoke-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 28px;
+      z-index: 8;
+      opacity: 0;
+    }
+
+    .smoke-layer.is-active {
+      opacity: 1;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      left: 50%;
+      bottom: -38%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 46% 42%,
+        rgba(248, 250, 252, 0.94) 0%,
+        rgba(226, 232, 240, 0.8) 28%,
+        rgba(148, 163, 184, 0.46) 58%,
+        rgba(148, 163, 184, 0) 78%
+      );
+      filter: blur(11px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .smoke-puff.s1 { width: 66%; height: 78%; margin-left: -48%; }
+    .smoke-puff.s2 { width: 74%; height: 84%; margin-left: -25%; }
+    .smoke-puff.s3 { width: 66%; height: 76%; margin-left: -2%; }
+    .smoke-puff.s4 { width: 84%; height: 88%; margin-left: -42%; filter: blur(16px); }
+    .smoke-puff.s5 { width: 58%; height: 70%; margin-left: -16%; filter: blur(9px); }
+    .smoke-puff.s6 { width: 62%; height: 72%; margin-left: -34%; filter: blur(12px); }
+
+    .smoke-layer.is-active .smoke-puff.s1 {
+      animation: puffRise1 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+    .smoke-layer.is-active .smoke-puff.s2 {
+      animation: puffRise2 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) 0.04s forwards;
+    }
+    .smoke-layer.is-active .smoke-puff.s3 {
+      animation: puffRise3 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) 0.08s forwards;
+    }
+    .smoke-layer.is-active .smoke-puff.s4 {
+      animation: puffRise4 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) 0.02s forwards;
+    }
+    .smoke-layer.is-active .smoke-puff.s5 {
+      animation: puffRise5 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) 0.12s forwards;
+    }
+    .smoke-layer.is-active .smoke-puff.s6 {
+      animation: puffRise6 1.55s cubic-bezier(0.22, 0.85, 0.36, 1) 0.15s forwards;
+    }
+
+    @keyframes puffRise1 {
+      0% { transform: translate3d(-10px, 30%, 0) scale(0.54) rotate(-6deg); opacity: 0; }
+      22% { opacity: 0.92; }
+      66% { transform: translate3d(-24px, -40%, 0) scale(1.2) rotate(8deg); opacity: 0.84; }
+      100% { transform: translate3d(-36px, -98%, 0) scale(1.5) rotate(16deg); opacity: 0; }
+    }
+
+    @keyframes puffRise2 {
+      0% { transform: translate3d(0, 34%, 0) scale(0.6) rotate(4deg); opacity: 0; }
+      24% { opacity: 0.96; }
+      68% { transform: translate3d(6px, -46%, 0) scale(1.28) rotate(-5deg); opacity: 0.88; }
+      100% { transform: translate3d(12px, -106%, 0) scale(1.58) rotate(-12deg); opacity: 0; }
+    }
+
+    @keyframes puffRise3 {
+      0% { transform: translate3d(12px, 32%, 0) scale(0.52) rotate(6deg); opacity: 0; }
+      26% { opacity: 0.9; }
+      66% { transform: translate3d(24px, -42%, 0) scale(1.18) rotate(-7deg); opacity: 0.82; }
+      100% { transform: translate3d(38px, -100%, 0) scale(1.48) rotate(-14deg); opacity: 0; }
+    }
+
+    @keyframes puffRise4 {
+      0% { transform: translate3d(0, 28%, 0) scale(0.68); opacity: 0; }
+      25% { opacity: 0.8; }
+      70% { transform: translate3d(-8px, -48%, 0) scale(1.36); opacity: 0.7; }
+      100% { transform: translate3d(-14px, -110%, 0) scale(1.68); opacity: 0; }
+    }
+
+    @keyframes puffRise5 {
+      0% { transform: translate3d(6px, 36%, 0) scale(0.48) rotate(-8deg); opacity: 0; }
+      30% { opacity: 0.86; }
+      72% { transform: translate3d(18px, -52%, 0) scale(1.16) rotate(10deg); opacity: 0.74; }
+      100% { transform: translate3d(26px, -114%, 0) scale(1.44) rotate(18deg); opacity: 0; }
+    }
+
+    @keyframes puffRise6 {
+      0% { transform: translate3d(-8px, 34%, 0) scale(0.52) rotate(5deg); opacity: 0; }
+      28% { opacity: 0.88; }
+      70% { transform: translate3d(-16px, -48%, 0) scale(1.22) rotate(-9deg); opacity: 0.76; }
+      100% { transform: translate3d(-24px, -110%, 0) scale(1.5) rotate(-15deg); opacity: 0; }
+    }
+
+    /* =========================================================================
+       4. DOCK INFERIORE THUMB-FRIENDLY: MICROFONO + PULSANTE PRINCIPALE
+       ========================================================================= */
+    .bottom-dock {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .speech-toast {
+      margin: 0 auto;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #FDE68A;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .mic-circle-btn {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      background: linear-gradient(180deg, #13223F 0%, #0B1324 100%);
+      color: #E0F2FE;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.9);
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mic-circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mic-circle-btn.is-listening {
+      border-color: #FDA4AF;
+      background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%);
+      color: #FFFFFF;
+      animation: micPulseRing 1.05s ease-in-out infinite;
+    }
+
+    @keyframes micPulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.38), 0 10px 24px rgba(225, 29, 72, 0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0.12), 0 10px 24px rgba(225, 29, 72, 0.8); }
+    }
+
+    .primary-ask-btn {
+      flex: 1 1 auto;
+      min-height: 56px;
+      padding: 0.68rem 0.95rem;
+      border-radius: 18px;
+      border: 1.5px solid rgba(253, 164, 175, 0.58);
+      background: linear-gradient(180deg, var(--cta-start) 0%, var(--cta-end) 100%);
+      color: var(--text-pure);
+      font-family: inherit;
+      font-size: clamp(0.84rem, 3.5vw, 0.98rem);
+      font-weight: 850;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px -6px rgba(225, 29, 72, 0.72);
+      transition: transform 0.14s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-ask-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-ask-btn:disabled {
+      opacity: 0.76;
+      cursor: not-allowed;
+    }
+
+    @media (max-height: 680px) {
+      .app-viewport {
+        gap: 0.3rem;
+      }
+      .speech-bubble {
+        min-height: 62px;
+        max-height: 30dvh;
+        padding: 0.55rem 0.8rem;
+      }
+      .eyes-chamber-btn {
+        width: clamp(248px, 80vw, 340px);
+      }
+      .mic-circle-btn {
+        width: 50px;
+        height: 50px;
+      }
+      .primary-ask-btn {
+        min-height: 50px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eyes-chamber-btn,
+      .iris-mover,
+      .pupil-core,
+      .lid-upper,
+      .lid-lower,
+      .smoke-puff,
+      .mic-circle-btn {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+      .smoke-layer.is-active .smoke-puff {
+        opacity: 0.45;
+        transform: translate3d(0, -35%, 0) scale(1.05);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-viewport" aria-label="L'OCCHIO FURBO DI GAIANI - L'ORACOLO">
+    <!-- 1. HEADER CENTRATO SU DUE RIGHE + PILL BAR AUDIO/VOCE -->
+    <header class="app-header">
+      <div class="title-stack">
+        <h1 class="main-title">L'OCCHIO FURBO DI GAIANI</h1>
+        <p class="sub-title">L'ORACOLO</p>
+      </div>
+
+      <div class="header-pill-bar" role="group" aria-label="Controlli audio e voce">
+        <button
+          id="audioToggleBtn"
+          type="button"
+          class="pill-control audio-btn"
+          aria-pressed="true"
+          aria-label="Attiva o disattiva audio e voce"
+        >
+          <svg id="svgSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="svgSoundOff" class="is-hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="audioLabelText">Audio ON</span>
+        </button>
+
+        <button
+          id="voiceCycleBtn"
+          type="button"
+          class="pill-control voice-pill-btn"
+          aria-label="Cambia voce italiana"
+          title="Tocca per cambiare la voce italiana"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+          <span id="voiceNameLabel" class="voice-label-text">Voce IT</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. STAGE CENTRALE: FUMETTO + COPPIA DI OCCHI AZZURRI ASIMMETRICI -->
+    <section class="oracle-stage" aria-label="Oracolo di Gaiani">
+      <div
+        id="speechBubble"
+        class="speech-bubble"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div id="bubbleHeaderRow" class="bubble-header-row is-hidden">
+          <span id="bubbleStatusLabel" class="bubble-status-label">Il Responso</span>
+          <span id="categoryBadge" class="category-badge">SÌ</span>
+        </div>
+
+        <div class="bubble-body-scroll">
+          <p id="liveQuestionText" class="live-question-text is-hidden"></p>
+          <p id="verdictParagraph" class="verdict-paragraph is-idle">Gaiani ti osserva...</p>
+        </div>
+      </div>
+
+      <!-- 3. COPPIA DI OCCHI AZZURRI UMANI ASIMMETRICI + NUVOLA DI FUMO -->
+      <div class="eyes-wrapper">
+        <button
+          id="eyesChamberBtn"
+          type="button"
+          class="eyes-chamber-btn"
+          aria-label="Gli occhi furbi di Gaiani: tocca per ottenere una risposta"
+        >
+          <span class="eyes-chamber-inner">
+            <!-- OCCHIO SINISTRO: più calato e rilassato ("stoned") -->
+            <svg
+              class="human-eye-svg left-eye"
+              viewBox="0 0 300 300"
+              role="img"
+              aria-label="Occhio sinistro azzurro socchiuso di Gaiani"
+            >
+              <defs>
+                <radialGradient id="scleraGradLeft" cx="50%" cy="50%" r="50%">
+                  <stop offset="44%" stop-color="#FFF8F8" />
+                  <stop offset="72%" stop-color="#FECDD3" />
+                  <stop offset="91%" stop-color="#FB7185" />
+                  <stop offset="100%" stop-color="#9F1239" />
+                </radialGradient>
+                <radialGradient id="irisGradLeft" cx="50%" cy="46%" r="50%">
+                  <stop offset="0%" stop-color="#E0F2FE" />
+                  <stop offset="28%" stop-color="#7DD3FC" />
+                  <stop offset="62%" stop-color="#0284C7" />
+                  <stop offset="88%" stop-color="#0369A1" />
+                  <stop offset="100%" stop-color="#082F49" />
+                </radialGradient>
+                <linearGradient id="upperLidLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#4A2C23" />
+                  <stop offset="68%" stop-color="#9A6452" />
+                  <stop offset="92%" stop-color="#B97564" />
+                  <stop offset="100%" stop-color="#9F1239" />
+                </linearGradient>
+                <linearGradient id="lowerLidLeft" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#4A2C23" />
+                  <stop offset="68%" stop-color="#9A6452" />
+                  <stop offset="92%" stop-color="#B97564" />
+                  <stop offset="100%" stop-color="#BE123C" />
+                </linearGradient>
+                <clipPath id="clipEyeLeft">
+                  <circle cx="150" cy="150" r="142" />
+                </clipPath>
+              </defs>
+
+              <g clip-path="url(#clipEyeLeft)">
+                <circle cx="150" cy="150" r="142" fill="url(#scleraGradLeft)" />
+                <ellipse cx="274" cy="154" rx="22" ry="18" fill="#F43F5E" opacity="0.46" />
+                <g stroke="#DC2626" stroke-linecap="round" fill="none">
+                  <path d="M14 134 Q42 142 64 130 Q78 124 90 128" stroke-width="2" opacity="0.76" />
+                  <path d="M40 140 L58 150 L74 148" stroke-width="1.4" opacity="0.65" />
+                  <path d="M18 168 Q48 158 70 170 Q84 176 96 172" stroke-width="1.9" opacity="0.74" />
+                  <path d="M286 132 Q256 140 234 128 Q220 122 208 126" stroke-width="2" opacity="0.76" />
+                  <path d="M282 168 Q250 160 228 172 Q214 178 202 174" stroke-width="1.9" opacity="0.74" />
+                </g>
+
+                <g class="iris-mover">
+                  <circle cx="150" cy="150" r="88" fill="url(#irisGradLeft)" stroke="#082F49" stroke-width="3.5" />
+                  <g stroke="#BAE6FD" stroke-width="1.4" stroke-linecap="round" opacity="0.52">
+                    <line x1="150" y1="68" x2="150" y2="104" />
+                    <line x1="150" y1="196" x2="150" y2="232" />
+                    <line x1="68" y1="150" x2="104" y2="150" />
+                    <line x1="196" y1="150" x2="232" y2="150" />
+                    <line x1="92" y1="92" x2="118" y2="118" />
+                    <line x1="208" y1="92" x2="182" y2="118" />
+                    <line x1="92" y1="208" x2="118" y2="182" />
+                    <line x1="208" y1="208" x2="182" y2="182" />
+                  </g>
+                  <circle cx="150" cy="150" r="46" fill="none" stroke="#E0F2FE" stroke-width="1.8" opacity="0.65" />
+                  <circle class="pupil-core" cx="150" cy="150" r="34" fill="#05070E" stroke="#0284C7" stroke-width="1.5" />
+                  <ellipse cx="126" cy="120" rx="14" ry="8.5" transform="rotate(-28 126 120)" fill="#FFFFFF" opacity="0.9" />
+                  <circle cx="112" cy="138" r="4.2" fill="#FFFFFF" opacity="0.7" />
+                </g>
+
+                <circle cx="150" cy="150" r="139" fill="none" stroke="rgba(15, 10, 12, 0.56)" stroke-width="10" />
+
+                <g class="lid-upper">
+                  <path d="M-10 -45 L310 -45 L310 92 Q150 64 -10 92 Z" fill="url(#upperLidLeft)" stroke="#5C2323" stroke-width="2.5" />
+                  <path d="M28 58 Q150 36 272 58" fill="none" stroke="#4A251D" stroke-width="1.8" opacity="0.55" />
+                </g>
+                <g class="lid-lower">
+                  <path d="M-10 345 L310 345 L310 208 Q150 236 -10 208 Z" fill="url(#lowerLidLeft)" stroke="#7F1D1D" stroke-width="2.2" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- OCCHIO DESTRO: visibilmente più aperto -->
+            <svg
+              class="human-eye-svg right-eye"
+              viewBox="0 0 300 300"
+              role="img"
+              aria-label="Occhio destro azzurro più aperto di Gaiani"
+            >
+              <defs>
+                <radialGradient id="scleraGradRight" cx="50%" cy="50%" r="50%">
+                  <stop offset="46%" stop-color="#FFF8F8" />
+                  <stop offset="74%" stop-color="#FECDD3" />
+                  <stop offset="92%" stop-color="#FB7185" />
+                  <stop offset="100%" stop-color="#9F1239" />
+                </radialGradient>
+                <radialGradient id="irisGradRight" cx="50%" cy="46%" r="50%">
+                  <stop offset="0%" stop-color="#E0F2FE" />
+                  <stop offset="28%" stop-color="#7DD3FC" />
+                  <stop offset="62%" stop-color="#0284C7" />
+                  <stop offset="88%" stop-color="#0369A1" />
+                  <stop offset="100%" stop-color="#082F49" />
+                </radialGradient>
+                <linearGradient id="upperLidRight" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#4A2C23" />
+                  <stop offset="68%" stop-color="#9A6452" />
+                  <stop offset="92%" stop-color="#B97564" />
+                  <stop offset="100%" stop-color="#9F1239" />
+                </linearGradient>
+                <linearGradient id="lowerLidRight" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#4A2C23" />
+                  <stop offset="68%" stop-color="#9A6452" />
+                  <stop offset="92%" stop-color="#B97564" />
+                  <stop offset="100%" stop-color="#BE123C" />
+                </linearGradient>
+                <clipPath id="clipEyeRight">
+                  <circle cx="150" cy="150" r="142" />
+                </clipPath>
+              </defs>
+
+              <g clip-path="url(#clipEyeRight)">
+                <circle cx="150" cy="150" r="142" fill="url(#scleraGradRight)" />
+                <ellipse cx="26" cy="154" rx="22" ry="18" fill="#F43F5E" opacity="0.46" />
+                <g stroke="#DC2626" stroke-linecap="round" fill="none">
+                  <path d="M14 134 Q42 142 64 130 Q78 124 90 128" stroke-width="1.8" opacity="0.72" />
+                  <path d="M18 168 Q48 158 70 170 Q84 176 96 172" stroke-width="1.7" opacity="0.7" />
+                  <path d="M286 132 Q256 140 234 128 Q220 122 208 126" stroke-width="1.8" opacity="0.72" />
+                  <path d="M258 138 L240 148 L224 146" stroke-width="1.3" opacity="0.62" />
+                  <path d="M282 168 Q250 160 228 172 Q214 178 202 174" stroke-width="1.7" opacity="0.7" />
+                </g>
+
+                <g class="iris-mover">
+                  <circle cx="150" cy="150" r="88" fill="url(#irisGradRight)" stroke="#082F49" stroke-width="3.5" />
+                  <g stroke="#BAE6FD" stroke-width="1.4" stroke-linecap="round" opacity="0.52">
+                    <line x1="150" y1="68" x2="150" y2="104" />
+                    <line x1="150" y1="196" x2="150" y2="232" />
+                    <line x1="68" y1="150" x2="104" y2="150" />
+                    <line x1="196" y1="150" x2="232" y2="150" />
+                    <line x1="92" y1="92" x2="118" y2="118" />
+                    <line x1="208" y1="92" x2="182" y2="118" />
+                    <line x1="92" y1="208" x2="118" y2="182" />
+                    <line x1="208" y1="208" x2="182" y2="182" />
+                  </g>
+                  <circle cx="150" cy="150" r="46" fill="none" stroke="#E0F2FE" stroke-width="1.8" opacity="0.65" />
+                  <circle class="pupil-core" cx="150" cy="150" r="32" fill="#05070E" stroke="#0284C7" stroke-width="1.5" />
+                  <ellipse cx="126" cy="120" rx="14" ry="8.5" transform="rotate(-28 126 120)" fill="#FFFFFF" opacity="0.9" />
+                  <circle cx="112" cy="138" r="4.2" fill="#FFFFFF" opacity="0.7" />
+                </g>
+
+                <circle cx="150" cy="150" r="139" fill="none" stroke="rgba(15, 10, 12, 0.56)" stroke-width="10" />
+
+                <g class="lid-upper">
+                  <path d="M-10 -45 L310 -45 L310 92 Q150 64 -10 92 Z" fill="url(#upperLidRight)" stroke="#5C2323" stroke-width="2.5" />
+                  <path d="M28 58 Q150 36 272 58" fill="none" stroke="#4A251D" stroke-width="1.8" opacity="0.55" />
+                </g>
+                <g class="lid-lower">
+                  <path d="M-10 345 L310 345 L310 208 Q150 236 -10 208 Z" fill="url(#lowerLidRight)" stroke="#7F1D1D" stroke-width="2.2" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- Nuvola di fumo multi-strato che sale davanti a entrambi gli occhi -->
+            <div id="smokeLayer" class="smoke-layer" aria-hidden="true">
+              <span class="smoke-puff s1"></span>
+              <span class="smoke-puff s2"></span>
+              <span class="smoke-puff s3"></span>
+              <span class="smoke-puff s4"></span>
+              <span class="smoke-puff s5"></span>
+              <span class="smoke-puff s6"></span>
+            </div>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. DOCK INFERIORE THUMB-FRIENDLY -->
+    <footer class="bottom-dock">
+      <p id="speechToast" class="speech-toast is-hidden" role="status"></p>
+
+      <div class="dock-controls">
+        <button
+          id="micCircleBtn"
+          type="button"
+          class="mic-circle-btn"
+          aria-pressed="false"
+          aria-label="Fai la domanda a voce"
+          title="Tocca per dettare la domanda a voce"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </button>
+
+        <button id="primaryAskBtn" type="button" class="primary-ask-btn">
+          <span id="primaryAskBtnText">Fai una domanda e ottieni una risposta.</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CTA_DEFAULT_LABEL = "Fai una domanda e ottieni una risposta.";
+      const THINKING_DURATION_MS = 1550;
+
+      /* =====================================================================
+         20 RISPOSTE CLASSICHE IN CHIAVE FURBA E RILASSATA DI GAIANI
+         ===================================================================== */
+      const ORACLE_ANSWERS = [
+        { text: "l'occhio furbo non sbaglia un colpo: vai tranquillo, è un sì.", category: "affermativa", badge: "SÌ" },
+        { text: "ma certo che sì, fidati del mio sesto senso.", category: "affermativa", badge: "SÌ" },
+        { text: "decisamente sì. Stavolta hai visto proprio lungo.", category: "affermativa", badge: "SÌ" },
+        { text: "puoi contarci al cento per cento, zero dubbi.", category: "affermativa", badge: "SÌ" },
+        { text: "a colpo d'occhio... sì, direi proprio di sì.", category: "affermativa", badge: "SÌ" },
+        { text: "lo sguardo parla chiaro: è un sì pieno.", category: "affermativa", badge: "SÌ" },
+        { text: "le vibrazioni sono super rilassate e positive, buttati.", category: "affermativa", badge: "SÌ" },
+        { text: "sì, senza starci nemmeno a pensare troppo.", category: "affermativa", badge: "SÌ" },
+        { text: "esattamente sì, stavolta ci prendi in pieno.", category: "affermativa", badge: "SÌ" },
+        { text: "è praticamente cosa fatta, vai sereno.", category: "affermativa", badge: "SÌ" },
+
+        { text: "c'è un po' troppo fumo... rifammi la domanda tra un attimo.", category: "incerta", badge: "FORSE" },
+        { text: "adesso proprio non ci vedo chiarissimo, riprova.", category: "incerta", badge: "FORSE" },
+        { text: "meglio che non ti sveli niente ora, dammi retta.", category: "incerta", badge: "FORSE" },
+        { text: "non ci metterei la mano sul fuoco, chiedimelo più tardi.", category: "incerta", badge: "FORSE" },
+        { text: "concentrati meglio e rifammi la domanda a voce.", category: "incerta", badge: "FORSE" },
+
+        { text: "non ci contare proprio, stavolta è no.", category: "negativa", badge: "NO" },
+        { text: "il mio responso è un no secco.", category: "negativa", badge: "NO" },
+        { text: "direi proprio di no, lascia perdere.", category: "negativa", badge: "NO" },
+        { text: "non mi sembra per niente una grande idea.", category: "negativa", badge: "NO" },
+        { text: "ne dubito fortemente. Cambia piano.", category: "negativa", badge: "NO" }
+      ];
+
+      const dom = {
+        audioToggleBtn: document.getElementById("audioToggleBtn"),
+        svgSoundOn: document.getElementById("svgSoundOn"),
+        svgSoundOff: document.getElementById("svgSoundOff"),
+        audioLabelText: document.getElementById("audioLabelText"),
+        voiceCycleBtn: document.getElementById("voiceCycleBtn"),
+        voiceNameLabel: document.getElementById("voiceNameLabel"),
+        speechBubble: document.getElementById("speechBubble"),
+        bubbleHeaderRow: document.getElementById("bubbleHeaderRow"),
+        bubbleStatusLabel: document.getElementById("bubbleStatusLabel"),
+        categoryBadge: document.getElementById("categoryBadge"),
+        liveQuestionText: document.getElementById("liveQuestionText"),
+        verdictParagraph: document.getElementById("verdictParagraph"),
+        eyesChamberBtn: document.getElementById("eyesChamberBtn"),
+        smokeLayer: document.getElementById("smokeLayer"),
+        irisMovers: Array.from(document.querySelectorAll(".iris-mover")),
+        speechToast: document.getElementById("speechToast"),
+        micCircleBtn: document.getElementById("micCircleBtn"),
+        primaryAskBtn: document.getElementById("primaryAskBtn"),
+        primaryAskBtnText: document.getElementById("primaryAskBtnText")
+      };
+
+      const state = {
+        isDivining: false,
+        isListening: false,
+        audioEnabled: true,
+        lastIndex: -1,
+        spokenQuestion: "",
+        recognition: null,
+        speechRecSupported: false,
+        audioCtx: null,
+        italianVoices: [],
+        selectedVoiceIndex: 0,
+        divineTimerId: null,
+        pauseSpeechTimerId: null,
+        blinkTimerId: null,
+        lookTimerId: null,
+        toastTimerId: null
+      };
+
+      function prefersReducedMotion() {
+        return Boolean(
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        );
+      }
+
+      function showToast(message) {
+        if (state.toastTimerId) {
+          window.clearTimeout(state.toastTimerId);
+        }
+        dom.speechToast.textContent = message;
+        dom.speechToast.classList.remove("is-hidden");
+        state.toastTimerId = window.setTimeout(function () {
+          dom.speechToast.classList.add("is-hidden");
+        }, 3800);
+      }
+
+      /* =====================================================================
+         WEB AUDIO API: SUONO REALISTICO DI SOFFIO ("PUFF") SINCRONIZZATO
+         ===================================================================== */
+      function unlockAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(function () {});
+        }
+        return state.audioCtx;
+      }
+
+      function playPuffSound(durationSec) {
+        if (!state.audioEnabled) return;
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime;
+          const total = durationSec || 1.5;
+          const length = Math.max(1, Math.floor(ctx.sampleRate * total));
+          const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.095;
+            b6 = white * 0.115926;
+          }
+
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const bandpass = ctx.createBiquadFilter();
+          bandpass.type = "bandpass";
+          bandpass.Q.setValueAtTime(1.15, now);
+          bandpass.frequency.setValueAtTime(320, now);
+          bandpass.frequency.exponentialRampToValueAtTime(640, now + 0.34);
+          bandpass.frequency.exponentialRampToValueAtTime(280, now + total);
+
+          const lowpass = ctx.createBiquadFilter();
+          lowpass.type = "lowpass";
+          lowpass.frequency.setValueAtTime(1180, now);
+          lowpass.frequency.exponentialRampToValueAtTime(500, now + total);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.38, now + 0.22);
+          gain.gain.setValueAtTime(0.34, now + 0.58);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + total);
+
+          src.connect(bandpass);
+          bandpass.connect(lowpass);
+          lowpass.connect(gain);
+          gain.connect(ctx.destination);
+
+          src.start(now);
+          src.stop(now + total);
+        } catch (_err) {
+          // Ignora silenziosamente se bloccato
+        }
+      }
+
+      /* =====================================================================
+         SINTESI VOCALE ITALIANA NATURALE + SELETTORE VOCI
+         ===================================================================== */
+      function scoreItalianVoice(voice) {
+        let score = 0;
+        const name = (voice.name || "").toLowerCase();
+        const lang = (voice.lang || "").toLowerCase();
+
+        if (lang === "it-it" || lang === "it_it") score += 20;
+        else if (lang.startsWith("it")) score += 10;
+
+        if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) {
+          score += 30;
+        }
+        if (name.includes("google")) score += 22;
+        if (name.includes("elsa") || name.includes("cosimo") || name.includes("alice") || name.includes("luca")) {
+          score += 14;
+        }
+        if (!voice.localService) score += 6;
+        return score;
+      }
+
+      function formatShortVoiceName(voice) {
+        if (!voice || !voice.name) return "Voce IT";
+        let clean = voice.name
+          .replace(/Microsoft|Google|Apple|Italia|Italian|\(Italy\)|\(Italia\)|Online|\(Natural\)/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!clean) clean = "Voce IT";
+        return clean.length > 14 ? clean.slice(0, 13) + "…" : clean;
+      }
+
+      function loadItalianVoices() {
+        if (!("speechSynthesis" in window)) {
+          dom.voiceNameLabel.textContent = "Voce N/D";
+          return;
+        }
+        const allVoices = window.speechSynthesis.getVoices() || [];
+        const itVoices = allVoices
+          .filter(function (v) {
+            return (v.lang || "").toLowerCase().startsWith("it");
+          })
+          .sort(function (a, b) {
+            return scoreItalianVoice(b) - scoreItalianVoice(a);
+          });
+
+        state.italianVoices = itVoices;
+        if (itVoices.length > 0) {
+          if (state.selectedVoiceIndex >= itVoices.length) {
+            state.selectedVoiceIndex = 0;
+          }
+          dom.voiceNameLabel.textContent = formatShortVoiceName(itVoices[state.selectedVoiceIndex]);
+        } else {
+          dom.voiceNameLabel.textContent = "Voce IT";
+        }
+      }
+
+      function cycleItalianVoice() {
+        unlockAudioContext();
+        if (state.italianVoices.length <= 1) {
+          loadItalianVoices();
+        }
+        if (state.italianVoices.length > 1) {
+          state.selectedVoiceIndex = (state.selectedVoiceIndex + 1) % state.italianVoices.length;
+          const chosen = state.italianVoices[state.selectedVoiceIndex];
+          dom.voiceNameLabel.textContent = formatShortVoiceName(chosen);
+          showToast(`Voce selezionata: ${chosen.name}`);
+        } else {
+          showToast("Voce italiana predefinita attiva");
+        }
+      }
+
+      function speakGaianiVerdict(verdictBody) {
+        if (!state.audioEnabled || !("speechSynthesis" in window)) return;
+
+        if (state.pauseSpeechTimerId) {
+          window.clearTimeout(state.pauseSpeechTimerId);
+          state.pauseSpeechTimerId = null;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const selectedVoice = state.italianVoices[state.selectedVoiceIndex] || null;
+
+          const introUtterance = new SpeechSynthesisUtterance("Gaiani risponde...");
+          introUtterance.lang = "it-IT";
+          introUtterance.rate = 0.94;
+          introUtterance.pitch = 0.98;
+          if (selectedVoice) introUtterance.voice = selectedVoice;
+
+          const bodyUtterance = new SpeechSynthesisUtterance(verdictBody);
+          bodyUtterance.lang = "it-IT";
+          bodyUtterance.rate = 0.94;
+          bodyUtterance.pitch = 0.98;
+          if (selectedVoice) bodyUtterance.voice = selectedVoice;
+
+          introUtterance.onend = function () {
+            if (!state.audioEnabled) return;
+            state.pauseSpeechTimerId = window.setTimeout(function () {
+              if (state.audioEnabled) {
+                window.speechSynthesis.speak(bodyUtterance);
+              }
+            }, 320);
+          };
+
+          introUtterance.onerror = function () {
+            if (state.audioEnabled) {
+              window.speechSynthesis.speak(bodyUtterance);
+            }
+          };
+
+          window.speechSynthesis.speak(introUtterance);
+        } catch (_err) {
+          // Ignora silenziosamente
+        }
+      }
+
+      function toggleAudioState() {
+        state.audioEnabled = !state.audioEnabled;
+        dom.audioToggleBtn.setAttribute("aria-pressed", String(state.audioEnabled));
+        dom.svgSoundOn.classList.toggle("is-hidden", !state.audioEnabled);
+        dom.svgSoundOff.classList.toggle("is-hidden", state.audioEnabled);
+        dom.audioLabelText.textContent = state.audioEnabled ? "Audio ON" : "Audio OFF";
+
+        if (state.audioEnabled) {
+          unlockAudioContext();
+        } else {
+          if (state.pauseSpeechTimerId) {
+            window.clearTimeout(state.pauseSpeechTimerId);
+          }
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        }
+      }
+
+      /* =====================================================================
+         MOVIMENTI NATURALI DEI DUE OCCHI AZZURRI (SGUARDO + BATTITO)
+         ===================================================================== */
+      function scheduleIdleBlink() {
+        if (prefersReducedMotion()) return;
+        const nextDelay = 3200 + Math.floor(Math.random() * 3000);
+        state.blinkTimerId = window.setTimeout(function () {
+          if (!state.isDivining) {
+            dom.eyesChamberBtn.classList.add("is-blinking");
+            window.setTimeout(function () {
+              dom.eyesChamberBtn.classList.remove("is-blinking");
+            }, 220);
+          }
+          scheduleIdleBlink();
+        }, nextDelay);
+      }
+
+      function scheduleIdleGaze() {
+        if (prefersReducedMotion()) return;
+        const nextDelay = state.isListening
+          ? 700 + Math.floor(Math.random() * 550)
+          : 1700 + Math.floor(Math.random() * 2000);
+
+        state.lookTimerId = window.setTimeout(function () {
+          if (!state.isDivining) {
+            const dx = state.isListening
+              ? Math.round((Math.random() - 0.5) * 6)
+              : Math.round((Math.random() - 0.5) * 20);
+            const dy = state.isListening
+              ? -3 + Math.round((Math.random() - 0.5) * 4)
+              : Math.round((Math.random() - 0.5) * 9);
+
+            dom.irisMovers.forEach(function (iris) {
+              iris.style.transform = `translate(${dx}px, ${dy}px)`;
+            });
+          }
+          scheduleIdleGaze();
+        }, nextDelay);
+      }
+
+      /* =====================================================================
+         RICONOSCIMENTO VOCALE ITALIANO (SpeechRecognition)
+         ===================================================================== */
+      function setBubbleTone(category, badgeText) {
+        dom.speechBubble.classList.remove("tone-affermativa", "tone-incerta", "tone-negativa");
+        dom.categoryBadge.classList.remove("is-affermativa", "is-incerta", "is-negativa");
+
+        if (category === "affermativa") {
+          dom.speechBubble.classList.add("tone-affermativa");
+          dom.categoryBadge.classList.add("is-affermativa");
+        } else if (category === "incerta") {
+          dom.speechBubble.classList.add("tone-incerta");
+          dom.categoryBadge.classList.add("is-incerta");
+        } else if (category === "negativa") {
+          dom.speechBubble.classList.add("tone-negativa");
+          dom.categoryBadge.classList.add("is-negativa");
+        }
+
+        dom.categoryBadge.textContent = badgeText;
+      }
+
+      function setListeningUI(active) {
+        state.isListening = active;
+        dom.micCircleBtn.classList.toggle("is-listening", active);
+        dom.micCircleBtn.setAttribute("aria-pressed", String(active));
+        dom.speechBubble.classList.toggle("is-listening", active);
+        dom.eyesChamberBtn.classList.toggle("is-listening", active);
+
+        if (active) {
+          dom.bubbleHeaderRow.classList.remove("is-hidden");
+          dom.bubbleStatusLabel.textContent = "Microfono attivo";
+          setBubbleTone("neutral", "IN ASCOLTO");
+          dom.verdictParagraph.classList.remove("is-idle");
+          dom.verdictParagraph.textContent = "Pronuncia la tua domanda ad alta voce...";
+        }
+      }
+
+      function initSpeechRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          state.speechRecSupported = false;
+          return;
+        }
+
+        state.speechRecSupported = true;
+        const rec = new SpeechRec();
+        rec.lang = "it-IT";
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = function () {
+          setListeningUI(true);
+        };
+
+        rec.onresult = function (event) {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const clean = transcript.trim();
+          if (clean) {
+            state.spokenQuestion = clean;
+            dom.liveQuestionText.textContent = `Stai chiedendo: «${clean}»`;
+            dom.liveQuestionText.classList.remove("is-hidden");
+            dom.verdictParagraph.classList.remove("is-idle");
+            dom.verdictParagraph.textContent = "Domanda ricevuta! Premi il pulsante rosso per il responso.";
+          }
+        };
+
+        rec.onerror = function (event) {
+          setListeningUI(false);
+          if (event.error === "not-allowed") {
+            showToast("Permesso microfono negato: chiedi a voce e premi il pulsante!");
+          } else {
+            showToast("Microfono non disponibile qui: chiedi a voce e premi il pulsante!");
+          }
+        };
+
+        rec.onend = function () {
+          setListeningUI(false);
+        };
+
+        state.recognition = rec;
+      }
+
+      function handleMicrophoneTap() {
+        if (state.isDivining) return;
+        unlockAudioContext();
+
+        if (!state.speechRecSupported || !state.recognition) {
+          showToast("Dettatura non supportata dal browser: fai la domanda a voce e premi il tasto!");
+          return;
+        }
+
+        if (state.isListening) {
+          try {
+            state.recognition.stop();
+          } catch (_err) {}
+          setListeningUI(false);
+        } else {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          state.spokenQuestion = "";
+          dom.liveQuestionText.classList.add("is-hidden");
+          try {
+            state.recognition.start();
+          } catch (_err) {
+            setListeningUI(false);
+            showToast("Fai la tua domanda a voce e premi il pulsante rosso!");
+          }
+        }
+      }
+
+      /* =====================================================================
+         LOGICA DEL RESPONSO DELL'ORACOLO (~1.55s FUMO + SOFFIO + VERDETTO)
+         ===================================================================== */
+      function pickRandomAnswer() {
+        let index = Math.floor(Math.random() * ORACLE_ANSWERS.length);
+        if (index === state.lastIndex) {
+          index = (index + 1 + Math.floor(Math.random() * (ORACLE_ANSWERS.length - 1))) % ORACLE_ANSWERS.length;
+        }
+        state.lastIndex = index;
+        return ORACLE_ANSWERS[index];
+      }
+
+      function triggerOracleDivination() {
+        if (state.isDivining) return;
+
+        unlockAudioContext();
+        playPuffSound(1.5);
+
+        if (state.isListening && state.recognition) {
+          try {
+            state.recognition.stop();
+          } catch (_err) {}
+          setListeningUI(false);
+        }
+
+        state.isDivining = true;
+        const chosen = pickRandomAnswer();
+
+        dom.primaryAskBtn.disabled = true;
+        dom.primaryAskBtnText.textContent = "Gaiani ci sta pensando...";
+
+        dom.eyesChamberBtn.classList.remove("is-blinking", "is-listening");
+        dom.eyesChamberBtn.classList.add("is-strabuzzando");
+
+        dom.smokeLayer.classList.remove("is-active");
+        void dom.smokeLayer.offsetWidth;
+        dom.smokeLayer.classList.add("is-active");
+
+        dom.bubbleHeaderRow.classList.remove("is-hidden");
+        dom.bubbleStatusLabel.textContent = "Elaborazione responso";
+        setBubbleTone("neutral", "CI PENSA SU");
+        dom.verdictParagraph.classList.remove("is-idle");
+        dom.verdictParagraph.textContent = "Mmm... fammici pensare un attimo...";
+
+        state.divineTimerId = window.setTimeout(function () {
+          state.isDivining = false;
+          state.divineTimerId = null;
+
+          dom.eyesChamberBtn.classList.remove("is-strabuzzando");
+          dom.smokeLayer.classList.remove("is-active");
+          dom.irisMovers.forEach(function (iris) {
+            iris.style.transform = "translate(0px, 0px)";
+          });
+
+          dom.primaryAskBtn.disabled = false;
+          dom.primaryAskBtnText.textContent = CTA_DEFAULT_LABEL;
+
+          dom.bubbleHeaderRow.classList.remove("is-hidden");
+          dom.bubbleStatusLabel.textContent = "L'Oracolo ha parlato";
+          setBubbleTone(chosen.category, chosen.badge);
+
+          dom.verdictParagraph.innerHTML = "";
+          const prefixSpan = document.createElement("span");
+          prefixSpan.className = "gaiani-prefix";
+          prefixSpan.textContent = "Gaiani risponde: ";
+          dom.verdictParagraph.appendChild(prefixSpan);
+          dom.verdictParagraph.appendChild(document.createTextNode(chosen.text));
+
+          speakGaianiVerdict(chosen.text);
+        }, THINKING_DURATION_MS);
+      }
+
+      /* =====================================================================
+         INIZIALIZZAZIONE
+         ===================================================================== */
+      function init() {
+        loadItalianVoices();
+        if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+          window.speechSynthesis.onvoiceschanged = loadItalianVoices;
+        }
+
+        initSpeechRecognition();
+        scheduleIdleBlink();
+        scheduleIdleGaze();
+
+        dom.audioToggleBtn.addEventListener("click", toggleAudioState);
+        dom.voiceCycleBtn.addEventListener("click", cycleItalianVoice);
+        dom.micCircleBtn.addEventListener("click", handleMicrophoneTap);
+        dom.primaryAskBtn.addEventListener("click", triggerOracleDivination);
+        dom.eyesChamberBtn.addEventListener("click", triggerOracleDivination);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
